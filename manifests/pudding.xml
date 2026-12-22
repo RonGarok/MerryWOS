@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MerryWOS manifest for Xiaomi 17 (pudding), based on upstream LineageOS 24.0 support. -->
+<manifest>
+  <remote name="pudding" fetch="https://github.com/xiaomi17-pudding-dev" />
+  <remote name="pudding-gitlab" fetch="https://gitlab.com/xiaomi17-pudding-dev" />
+
+  <project path="device/xiaomi/pudding" name="device_xiaomi_pudding"
+           remote="pudding" revision="lineage-24.0" />
+  <project path="device/xiaomi/sm8850-common" name="device_xiaomi_sm8850-common"
+           remote="pudding" revision="lineage-24.0" />
+
+  <!-- GKI Android 16 6.12: the kernel variant selected by the upstream ROM manifest. -->
+  <project path="device/xiaomi/pudding-kernel" name="device_xiaomi_pudding-kernel"
+           remote="pudding" revision="pudding/android16-6.12" />
+
+  <project path="vendor/xiaomi/pudding" name="vendor_xiaomi_pudding"
+           remote="pudding-gitlab" revision="lineage-24.0" />
+  <project path="vendor/xiaomi/sm8850-common" name="vendor_xiaomi_sm8850-common"
+           remote="pudding-gitlab" revision="lineage-24.0" />
+
+  <project path="device/xiaomi/miuicamera-pudding" name="device_xiaomi_miuicamera-pudding"
+           remote="pudding" revision="memecam-24.0" />
+  <project path="vendor/xiaomi/miuicamera-pudding" name="vendor_xiaomi_miuicamera-pudding"
+           remote="pudding-gitlab" revision="lineage-24.0" />
+
+  <project path="hardware/xiaomi" name="android_hardware_xiaomi"
+           remote="pudding" revision="pudding/fingerprint-modules" />
+  <project path="hardware/hellodolby" name="hardware_hellodolby"
+           remote="pudding" revision="lineage-24.0" />
+</manifest>

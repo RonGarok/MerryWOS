@@ -1,29 +1,46 @@
 # MerryWOS
 
-**MerryWOS v0.2 — interactive Android shell prototype**
+**MerryWOS — Android-based mobile operating system**
 
-An AOSP-oriented mobile OS project with a dark graphite / field-beige Merryweather identity. This branch currently ships an Android application prototype, not a bootable operating-system image.
+MerryWOS is being developed as a real Android ROM for the Xiaomi 17 (codename pudding), not as an APK or a PC operating system.
 
-## Implemented in v0.2
-- Kotlin + Jetpack Compose home screen and in-app navigation.
-- Merryweather SVG branding.
-- Merry Files: Android's Storage Access Framework for opening and creating documents; access is granted per document.
-- Merry Browser: passes a web address to the user's installed browser. The MerryWOS app itself has no INTERNET permission.
-- Merry Calc: local four-operation calculator.
-- Merry Phone: opens the Android dialer with a number prepared; does not place calls itself.
-- Merry Messages: opens the default SMS application with recipient and draft prepared; does not read or send SMS in the background.
-- Settings shortcuts to the real Android Wi-Fi, Bluetooth, display, sound, notification, security and app-permission settings.
-- Merry Store: local catalogue that opens the bundled modules.
+## Initial platform
 
-## Not implemented yet
-- This is **not an AOSP ROM, system image, privileged launcher or secure device lock screen**.
-- Wi-Fi, Bluetooth, screen lock, notifications, telephony and SMS are delegated to Android's existing system apps/services. MerryWOS does not replace those services.
-- Merry Store does not download, verify, install or update APK packages.
-- No custom Keyguard, LockSettingsService, Gatekeeper, SystemUI, SELinux policy, kernel, HAL or vendor integration is included.
-- Google Play and Google Mobile Services are not included.
+- Phone: Xiaomi 17 (pudding)
+- SoC: Qualcomm SM8850 / Snapdragon 8 Elite Gen 5
+- Architecture: ARM64
+- Android base: LineageOS 24.0 (Android 17), which currently has a community device tree for this phone
+- Kernel: the Xiaomi 17 community's GKI Android 16 6.12 kernel prebuilts, DTBs and matching vendor modules
+- Build product: merrywos_pudding
 
-## Build and test
-The GitHub Actions workflow compiles the debug APK and runs an Android Emulator smoke test. To run locally without Android Studio, see [scripts/run-emulator.sh](scripts/run-emulator.sh) and [docs/BUILDING.md](docs/BUILDING.md). Requirements: JDK 17, Gradle 8.9, Android SDK command-line tools and Android Emulator.
+The device-specific work is maintained by the Xiaomi 17 community. MerryWOS consumes that work through a local manifest; it does not pretend to have independently written the phone's kernel, drivers or vendor HALs.
 
-## Branch
-Active prototype branch: `v.01`.
+## Repository status
+
+This branch contains the first phone-specific ROM build scaffold:
+- a local manifest for the Xiaomi 17 device tree, common SM8850 tree, kernel prebuilts and required vendor repositories;
+- a MerryWOS product definition inheriting the LineageOS device configuration;
+- Linux/WSL2 build scripts;
+- ROM build documentation and source-validation CI.
+
+**The MerryWOS ROM has not yet been built or boot-tested.** A successful source validation or APK build is not proof of a working ROM. The old app directory is an optional UI prototype and is not the operating system.
+
+## Build
+
+Read docs/BUILDING.md. Build on Linux or inside WSL2's Linux filesystem. The first source sync and compilation require a large amount of disk space, RAM and time.
+
+The build is based on the Xiaomi 17 community's LineageOS 24.0 device support. That support is itself marked as in testing; several hardware features remain untested. Keep the phone's exact regional model and stock firmware aligned with the device-tree documentation before attempting any installation.
+
+## Dual boot
+
+A conventional MerryWOS ROM build does not create a dual-boot manager. Dual boot on the Xiaomi 17 is a separate boot-chain and partition-layout project and is not claimed to work. No flashing or bootloader modification should be attempted based on this scaffold.
+
+## Project direction
+
+1. Reproduce the upstream Xiaomi 17 ROM build.
+2. Build the MerryWOS product and verify the resulting package.
+3. Boot-test on a supported test device with a documented recovery path.
+4. Integrate MerryUI and MerrySystem into Android as real platform components.
+5. Investigate dual-boot feasibility separately, only after the normal ROM is stable.
+
+Active development branch: v.01.

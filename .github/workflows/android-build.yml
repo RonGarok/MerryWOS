@@ -1,4 +1,4 @@
-name: MerryWOS Android CI
+name: MerryWOS UI prototype CI (APK only)
 
 on:
   push:
@@ -13,12 +13,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: merrywos-ci-${{ github.ref }}
+  group: merrywos-ui-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build optional UI prototype APK
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -45,18 +45,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Compile MerryWOS
+      - name: Compile optional UI prototype
         run: gradle --no-daemon assembleDebug
-      - name: Upload debug APK
+      - name: Upload optional prototype APK
         uses: actions/upload-artifact@v4
         with:
-          name: merrywos-debug-apk
+          name: merrywos-ui-prototype-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
   emulator-smoke-test:
-    name: Launch on headless Android emulator
+    name: Smoke-test optional APK on emulator
     needs: build
     runs-on: ubuntu-latest
     env:
@@ -65,9 +65,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: merrywos-debug-apk
+          name: merrywos-ui-prototype-debug-apk
           path: artifacts
-      - name: Boot emulator, install and launch app
+      - name: Boot emulator and launch prototype
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

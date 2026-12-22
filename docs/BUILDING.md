@@ -1,35 +1,59 @@
-# Building MerryWOS v0.2
+# Building MerryWOS for Xiaomi 17
 
-## Requirements
-- JDK 17
-- Gradle 8.9
-- Android SDK Command-line Tools
-- Android SDK Platform 35 and Build Tools 35.0.0
-- Android Emulator and an API 35 x86_64 Google APIs system image
+## Target
 
-Android Studio is optional.
+- Device: Xiaomi 17
+- Codename: pudding
+- SoC: Qualcomm SM8850 / Snapdragon 8 Elite Gen 5
+- Architecture: ARM64
+- Android base: LineageOS 24.0 (Android 17)
+- Kernel package: upstream GKI Android 16 6.12 kernel, matching DTBs and vendor modules
+- Product: merrywos_pudding
 
-## Build and run without Android Studio
-1. Install the Android SDK Command-line Tools and Android Emulator.
-2. Set `ANDROID_HOME` or `ANDROID_SDK_ROOT` to the SDK root.
-3. Install Gradle 8.9 and JDK 17.
-4. Run:
+The device tree and kernel integration are maintained by the Xiaomi 17 community. Its upstream project reports that LineageOS 24.0 runs on-device, but is still in testing. MerryWOS has not yet completed its own build or boot test.
 
-```bash
-chmod +x scripts/run-emulator.sh
-./scripts/run-emulator.sh
-```
+## Host requirements
 
-The script creates a Pixel 2 AVD, builds the debug APK, boots the emulator headlessly, installs the app and checks that its process starts. Remove `-no-window` from the script to show the emulator window.
+Use a supported 64-bit Linux environment. On Windows, use WSL2 with Ubuntu. Keep the source checkout inside the WSL Linux filesystem (for example, under ~/android), not on /mnt/c; the source tree contains many files and building from a Windows-mounted directory is substantially slower.
 
-## What the app currently does
-- Merry Files opens Android's document picker for read/create operations.
-- Merry Browser delegates URLs to an installed browser.
-- Merry Calc performs basic arithmetic locally.
-- Merry Phone opens the Android dialer with the entered number.
-- Merry Messages opens the default SMS app with a prepared draft.
-- Settings opens the corresponding Android system settings pages.
-- Merry Store opens the modules bundled in this prototype; package distribution is not implemented.
+Prepare Git, Git LFS, Python 3, Google's repo tool, the JDK version required by the selected LineageOS 24.0 branch, and the packages listed by the official LineageOS build-preparation documentation.
 
-## AOSP product work still required
-This is an Android application emulator test, not a MerryWOS system-image test. A full OS build still needs a pinned AOSP manifest, product makefiles, system packages, device tree, kernel, vendor blobs and firmware. Trusted lock integration requires SystemUI/Keyguard, LockSettingsService, Gatekeeper, hardware-backed credentials, encryption, Verified Boot and SELinux policy review. The target device must be validated independently.
+Plan for several hundred GB of free storage and substantial RAM. The first sync and compilation can take many hours. Do not start if the host cannot provide enough free space.
+
+## Build on Linux / WSL2
+
+From a clone of this MerryWOS repository:
+
+    chmod +x scripts/build-rom.sh
+    ./scripts/build-rom.sh
+
+Optional environment variables:
+
+    AOSP_DIR="$HOME/android/merrywos-pudding" JOBS=8 ./scripts/build-rom.sh
+
+The script initializes LineageOS 24.0, installs the Xiaomi 17 local manifest, synchronizes device/kernel/vendor repositories, installs the MerryWOS product definition, selects merrywos_pudding-cp2a-userdebug and runs the ROM build.
+
+On Windows PowerShell, run scripts/build-rom.ps1. This requires WSL2 with Ubuntu and the repository visible inside WSL.
+
+The package and partition images are left in:
+
+    $AOSP_DIR/out/target/product/pudding/
+
+## Hardware / firmware matching
+
+The device tree depends on proprietary vendor files and a matching stock firmware base. The upstream Xiaomi 17 instructions identify a specific firmware build and note regional differences. Before using any resulting package, verify the exact phone model (EEA, Global or China), its installed firmware build, and the current device-tree requirements. Do not mix vendor blobs from different regions or firmware generations.
+
+The selected kernel is the upstream pudding/android16-6.12 variant. The upstream 6.18 kernel is described as still having a rare wake-from-sleep hang, so it is deliberately not selected here.
+
+## What this build does not do
+
+- It does not create a dual-boot menu or preserve two independently bootable ROMs.
+- It does not unlock the bootloader, repartition the phone or flash anything.
+- It does not yet replace LineageOS SystemUI, Launcher, Settings or core services with finished MerryWOS components.
+- It does not prove that the resulting package boots; a successful compile must be followed by controlled boot testing.
+
+Do not attempt installation on a daily-use phone until the exact regional firmware, boot chain, recovery procedure and build output have been independently verified.
+
+## APK prototype
+
+The app/ Gradle project is an earlier interface prototype only. Its APK workflow is separate from the phone ROM build and is not the MerryWOS operating system.
