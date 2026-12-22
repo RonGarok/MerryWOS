@@ -21,8 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,14 +58,7 @@ private data class AppTile(val label: String, val page: Page, val icon: androidx
 
 @Composable
 private fun MerryWOSApp() {
-    val context = LocalContext.current
-    val setupPrefs = remember(context) { context.getSharedPreferences("merrywos_setup_demo", android.content.Context.MODE_PRIVATE) }
     var page by remember { mutableStateOf(Page.HOME) }
-    var firstBoot by remember { mutableStateOf(!setupPrefs.getBoolean("setup_complete", false)) }
-    var bootstrapAccepted by remember { mutableStateOf(false) }
-    var newPin by remember { mutableStateOf("") }
-    var confirmPin by remember { mutableStateOf("") }
-    var pinSetupComplete by remember { mutableStateOf(false) }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -80,31 +71,14 @@ private fun MerryWOSApp() {
         )
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = Graphite) {
-            if (firstBoot && !pinSetupComplete) {
-                FirstUnlockSetup(
-                    bootstrapAccepted = bootstrapAccepted,
-                    onBootstrap = { bootstrapAccepted = true },
-                    newPin = newPin,
-                    onNewPin = { if (it.length <= 8 && it.all(Char::isDigit)) newPin = it },
-                    confirmPin = confirmPin,
-                    onConfirmPin = { if (it.length <= 8 && it.all(Char::isDigit)) confirmPin = it },
-                    onComplete = {
-                        // UI prototype only. No credential is stored and Android's device lock is unchanged.
-                        setupPrefs.edit().putBoolean("setup_complete", true).apply()
-                        pinSetupComplete = true
-                        firstBoot = false
-                    }
-                )
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    SystemStatusBar()
-                    when (page) {
-                        Page.HOME -> HomeScreen(onOpen = { page = it })
-                        Page.SETTINGS -> SettingsScreen(onBack = { page = Page.HOME })
-                        Page.STORE -> MerryStoreScreen(onBack = { page = Page.HOME })
-                        Page.MESSAGES -> PlaceholderScreen("MESSAGES", "Aucun message. La messagerie SMS sera intégrée au composant système.", Icons.Outlined.Forum) { page = Page.HOME }
-                        Page.PHONE -> PlaceholderScreen("TÉLÉPHONE", "Aucune carte SIM détectée dans cette maquette. Les appels seront intégrés via les services de téléphonie Android.", Icons.Outlined.Call) { page = Page.HOME }
-                    }
+            Column(Modifier.fillMaxSize()) {
+                SystemStatusBar()
+                when (page) {
+                    Page.HOME -> HomeScreen(onOpen = { page = it })
+                    Page.SETTINGS -> SettingsScreen(onBack = { page = Page.HOME })
+                    Page.STORE -> MerryStoreScreen(onBack = { page = Page.HOME })
+                    Page.MESSAGES -> PlaceholderScreen("MESSAGES", "Aucun message. La messagerie SMS sera intégrée au composant système.", Icons.Outlined.Forum) { page = Page.HOME }
+                    Page.PHONE -> PlaceholderScreen("TÉLÉPHONE", "Aucune carte SIM détectée dans cette maquette. Les appels seront intégrés via les services de téléphonie Android.", Icons.Outlined.Call) { page = Page.HOME }
                 }
             }
         }
@@ -287,7 +261,7 @@ private fun SettingsScreen(onBack: () -> Unit) {
         SettingRow("Notifications", "Application alert settings", Icons.Outlined.Notifications) { }
         Spacer(Modifier.height(18.dp))
         SectionLabel("SECURITY")
-        SettingRow("Screen security", "Prototype PIN setup · not device protection", Icons.Outlined.Shield) { showSecurity = true }
+        SettingRow("Screen security", "Managed by the Android host in this prototype", Icons.Outlined.Shield) { showSecurity = true }
         SettingRow("About MerryWOS", "Version 0.1.0 · AOSP-based", Icons.Outlined.Info) { }
         Spacer(Modifier.height(22.dp))
         Text("MERRYWEATHER SYSTEMS  /  MW-SETTINGS", color = Muted, fontSize = 9.sp, letterSpacing = 1.3.sp)
@@ -298,7 +272,7 @@ private fun SettingsScreen(onBack: () -> Unit) {
             onDismissRequest = { showSecurity = false },
             containerColor = Panel,
             title = { Text("SCREEN SECURITY", color = PaleBeige, fontWeight = FontWeight.Bold) },
-            text = { Text("The 0000 first-boot code and forced-change flow are currently demonstrated in the startup prototype only. A real device lock must use Android's platform credential services. This screen does not change your phone's lock code.", color = Muted) },
+            text = { Text("MerryWOS is currently an application prototype, not an AOSP system image. The Android host device or emulator controls the real screen lock. MerryWOS will provide its own Keyguard only after integration into the AOSP SystemUI and LockSettings platform.", color = Muted) },
             confirmButton = { TextButton(onClick = { showSecurity = false }) { Text("UNDERSTOOD", color = FieldBeige) } }
         )
     }
@@ -376,71 +350,3 @@ private fun PlaceholderScreen(title: String, description: String, icon: androidx
     }
 }
 
-@Composable
-private fun FirstUnlockSetup(
-    bootstrapAccepted: Boolean,
-    onBootstrap: () -> Unit,
-    newPin: String,
-    onNewPin: (String) -> Unit,
-    confirmPin: String,
-    onConfirmPin: (String) -> Unit,
-    onComplete: () -> Unit
-) {
-    var bootstrap by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf("") }
-    Column(
-        Modifier.fillMaxSize().background(Graphite).padding(horizontal = 28.dp),
-        horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("MERRYWEATHER", color = PaleBeige, fontSize = 25.sp, fontWeight = FontWeight.Black, fontFamily = MilitaryTypeface, letterSpacing = 2.5.sp)
-        Text("INITIAL ACCESS PROTOCOL  /  MW-001", color = FieldBeige, fontSize = 9.sp, letterSpacing = 1.5.sp)
-        Spacer(Modifier.height(42.dp))
-        if (!bootstrapAccepted) {
-            Text("FIRST UNLOCK", color = PaleBeige, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text("Enter the temporary setup code to continue. The prototype code is 0000.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(20.dp))
-            OutlinedTextField(
-                value = bootstrap, onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) bootstrap = it },
-                label = { Text("TEMPORARY CODE") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
-                colors = pinFieldColors(), modifier = Modifier.fillMaxWidth()
-            )
-            if (error.isNotEmpty()) Text(error, color = Color(0xFFE0A08C), fontSize = 11.sp, modifier = Modifier.padding(top = 7.dp))
-            Spacer(Modifier.height(18.dp))
-            Button(
-                onClick = { if (bootstrap == "0000") { error = ""; onBootstrap() } else error = "Invalid temporary code." },
-                colors = ButtonDefaults.buttonColors(containerColor = FieldBeige, contentColor = Graphite),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("CONTINUE", fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
-        } else {
-            Text("REPLACE TEMPORARY CODE", color = PaleBeige, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text("Choose a new code before entering the prototype. Use at least 6 digits. This demonstration does not set Android's real screen lock.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(18.dp))
-            OutlinedTextField(value = newPin, onValueChange = onNewPin, label = { Text("NEW CODE") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = pinFieldColors(), modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(value = confirmPin, onValueChange = onConfirmPin, label = { Text("CONFIRM NEW CODE") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = pinFieldColors(), modifier = Modifier.fillMaxWidth())
-            if (error.isNotEmpty()) Text(error, color = Color(0xFFE0A08C), fontSize = 11.sp, modifier = Modifier.padding(top = 7.dp))
-            Spacer(Modifier.height(18.dp))
-            Button(
-                onClick = { if (newPin.length < 6) error = "Use at least 6 digits." else if (newPin != confirmPin) error = "Codes do not match." else { error = ""; onComplete() } },
-                colors = ButtonDefaults.buttonColors(containerColor = FieldBeige, contentColor = Graphite),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("SET CODE & ENTER", fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
-        }
-        Spacer(Modifier.height(24.dp))
-        Text("DEVELOPMENT BUILD  /  NOT A DEVICE SECURITY BOUNDARY", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
-    }
-}
-
-@Composable
-private fun pinFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = FieldBeige,
-    unfocusedBorderColor = Muted,
-    focusedLabelColor = FieldBeige,
-    unfocusedLabelColor = Muted,
-    focusedTextColor = PaleBeige,
-    unfocusedTextColor = PaleBeige,
-    cursorColor = FieldBeige
-)
