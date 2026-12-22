@@ -65,7 +65,7 @@ PRODUCT_OUT="$AOSP_DIR/out/target/product/pudding"
 [[ -d "$PRODUCT_OUT" ]] || die "Product output directory was not created: $PRODUCT_OUT"
 
 printf '\n== Build outputs ==\n'
-find "$PRODUCT_OUT" -maxdepth 1 -type f \\( -name '*.zip' -o -name 'recovery.img' -o -name 'boot.img' -o -name 'vendor_boot.img' \\) -printf '%f  %k KB\n' | sort
+find "$PRODUCT_OUT" -maxdepth 1 -type f \( -name '*.zip' -o -name 'recovery.img' -o -name 'boot.img' -o -name 'vendor_boot.img' \) -printf '%f  %k KB\n' | sort
 
 ROM_ZIP="$(find "$PRODUCT_OUT" -maxdepth 1 -type f -name '*.zip' -print -quit)"
 [[ -n "$ROM_ZIP" ]] || die "No ROM ZIP found. Inspect the build output; do not treat this build as successful."
