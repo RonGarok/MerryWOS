@@ -1,13 +1,14 @@
-# Security note — prototype status
+# Security and platform boundary
 
-The current MerryWOS application prototype does not implement a device lock screen or a real device credential flow. It must not be presented as securing the Android device.
+MerryWOS v0.2 is an ordinary Android application prototype. It is not a trusted operating-system component.
 
-- Settings screens are application-level demonstrations and do not control Android's protected system services.
-- No PIN or password entered in this prototype protects the device.
-- The application does not protect user data, recovery mode, bootloader or Android system.
+- No in-app PIN or password protects the device.
+- The Screen security entry opens Android's own security settings.
+- Wi-Fi, Bluetooth, notifications, display, sound and app permissions are handed off to Android Settings.
+- Phone and Messages hand off to the default dialer and SMS application. MerryWOS does not request call or SMS permissions.
+- Merry Files uses Android's Storage Access Framework and per-document user grants.
+- MerryWOS intentionally does not request INTERNET permission. Merry Browser delegates navigation to an external browser.
 
-For a real AOSP build, the lock screen must integrate with Android platform credential services (LockSettingsService, Gatekeeper and the appropriate SystemUI/Keyguard components). Do not ship a universal default PIN. The production first-boot flow should require the owner to create a credential through the trusted system setup flow.
+For a real AOSP product, implement the trusted lock flow in SystemUI/Keyguard and integrate with LockSettingsService, Gatekeeper, hardware-backed credential storage, file-based encryption and Verified Boot. Preserve SELinux enforcing and the Android app sandbox. Never ship a universal default PIN.
 
-## Platform lock implementation
-
-See [platform/AOSP-INTEGRATION.md](../platform/AOSP-INTEGRATION.md) for the required SystemUI/Keyguard, LockSettingsService, Gatekeeper, hardware-backed credential, encryption and Verified Boot integration. These components are not part of this app repository yet; adding fake app-level equivalents would not secure the device.
+The current repository does not contain AOSP platform sources, a product definition, kernel/device tree, vendor blobs or a flashable system image. No app-level imitation should be represented as equivalent security.
