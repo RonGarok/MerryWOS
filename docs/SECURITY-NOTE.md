@@ -1,15 +1,12 @@
-# Security note — first-run code
+# Security note — prototype status
 
-The prototype demonstrates the requested first-run sequence: temporary code `0000`, followed by a mandatory replacement with a code of at least six digits.
+The current MerryWOS application prototype does not implement a device lock screen or a real device credential flow. It must not be presented as securing the Android device.
 
-This is **not a real lock screen**:
-- The flow exists only inside this demonstration app.
-- The replacement code is not persisted as a device credential.
-- It does not protect the device, user data, recovery mode, bootloader or Android system.
-- The temporary code is intentionally visible in source and must never be treated as a secret.
+- Settings screens are application-level demonstrations and do not control Android's protected system services.
+- No PIN or password entered in this prototype protects the device.
+- The application does not protect user data, recovery mode, bootloader or Android system.
 
-For a real AOSP build, the lock screen must integrate with Android platform credential services (LockSettingsService, Gatekeeper and the appropriate credential UI). Do not ship a universal default PIN. The production first-boot flow should require the owner to create a credential before completing setup.
-
+For a real AOSP build, the lock screen must integrate with Android platform credential services (LockSettingsService, Gatekeeper and the appropriate SystemUI/Keyguard components). Do not ship a universal default PIN. The production first-boot flow should require the owner to create a credential through the trusted system setup flow.
 
 ## Platform lock implementation
 
