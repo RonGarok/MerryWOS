@@ -1,6 +1,8 @@
 package com.merrywos.shell
 
 import android.os.Bundle
+import android.graphics.Typeface
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -19,6 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +44,7 @@ private val FieldBeige = Color(0xFFB8A98A)
 private val PaleBeige = Color(0xFFD8CFBA)
 private val Muted = Color(0xFF92968B)
 private val SignalGreen = Color(0xFF8F9B78)
+private val MilitaryTypeface = FontFamily(Typeface.create("sans-serif-condensed", Typeface.BOLD))
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,8 +60,10 @@ private data class AppTile(val label: String, val page: Page, val icon: androidx
 
 @Composable
 private fun MerryWOSApp() {
+    val context = LocalContext.current
+    val setupPrefs = remember(context) { context.getSharedPreferences("merrywos_setup_demo", android.content.Context.MODE_PRIVATE) }
     var page by remember { mutableStateOf(Page.HOME) }
-    var firstBoot by remember { mutableStateOf(true) }
+    var firstBoot by remember { mutableStateOf(!setupPrefs.getBoolean("setup_complete", false)) }
     var bootstrapAccepted by remember { mutableStateOf(false) }
     var newPin by remember { mutableStateOf("") }
     var confirmPin by remember { mutableStateOf("") }
@@ -82,6 +90,7 @@ private fun MerryWOSApp() {
                     onConfirmPin = { if (it.length <= 8 && it.all(Char::isDigit)) confirmPin = it },
                     onComplete = {
                         // UI prototype only. No credential is stored and Android's device lock is unchanged.
+                        setupPrefs.edit().putBoolean("setup_complete", true).apply()
                         pinSetupComplete = true
                         firstBoot = false
                     }
@@ -100,6 +109,24 @@ private fun MerryWOSApp() {
             }
         }
     }
+}
+
+@Composable
+private fun MerrySvgMark() {
+    // Loads only the bundled, trusted SVG asset. JavaScript and network access stay disabled.
+    AndroidView(
+        factory = { viewContext ->
+            WebView(viewContext).apply {
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                settings.javaScriptEnabled = false
+                settings.domStorageEnabled = false
+                settings.allowFileAccess = true
+                settings.allowContentAccess = false
+                loadUrl("file:///android_asset/merryweather-mark.svg")
+            }
+        },
+        modifier = Modifier.size(42.dp)
+    )
 }
 
 @Composable
@@ -147,12 +174,10 @@ private fun HomeScreen(onOpen: (Page) -> Unit) {
             horizontalAlignment = Alignment.Start
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(9.dp)).background(PanelRaised), contentAlignment = Alignment.Center) {
-                    Text("M", color = FieldBeige, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                }
+                MerrySvgMark()
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("MERRYWEATHER", color = PaleBeige, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp)
+                    Text("MERRYWEATHER", color = PaleBeige, fontSize = 19.sp, fontWeight = FontWeight.Black, fontFamily = MilitaryTypeface, letterSpacing = 2.2.sp)
                     Text("MOBILE SYSTEMS  /  FIELD EDITION", color = Muted, fontSize = 8.sp, letterSpacing = 1.6.sp)
                 }
             }
@@ -280,7 +305,7 @@ private fun Header(title: String, subtitle: String, onBack: () -> Unit) {
         IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Back", tint = FieldBeige) }
         Spacer(Modifier.width(5.dp))
         Column {
-            Text(title, color = PaleBeige, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+            Text(title, color = PaleBeige, fontSize = 22.sp, fontWeight = FontWeight.Black, fontFamily = MilitaryTypeface, letterSpacing = 1.8.sp)
             Text(subtitle, color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
         }
     }
@@ -326,7 +351,7 @@ private fun FirstUnlockSetup(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("MERRYWEATHER", color = PaleBeige, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 2.5.sp)
+        Text("MERRYWEATHER", color = PaleBeige, fontSize = 25.sp, fontWeight = FontWeight.Black, fontFamily = MilitaryTypeface, letterSpacing = 2.5.sp)
         Text("INITIAL ACCESS PROTOCOL  /  MW-001", color = FieldBeige, fontSize = 9.sp, letterSpacing = 1.5.sp)
         Spacer(Modifier.height(42.dp))
         if (!bootstrapAccepted) {
@@ -336,7 +361,7 @@ private fun FirstUnlockSetup(
             Spacer(Modifier.height(20.dp))
             OutlinedTextField(
                 value = bootstrap, onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) bootstrap = it },
-                label = { Text("TEMPORARY CODE") }, singleLine = true,
+                label = { Text("TEMPORARY CODE") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
                 colors = pinFieldColors(), modifier = Modifier.fillMaxWidth()
             )
             if (error.isNotEmpty()) Text(error, color = Color(0xFFE0A08C), fontSize = 11.sp, modifier = Modifier.padding(top = 7.dp))
@@ -351,9 +376,9 @@ private fun FirstUnlockSetup(
             Spacer(Modifier.height(8.dp))
             Text("Choose a new code before entering the prototype. Use at least 6 digits. This demonstration does not set Android's real screen lock.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
             Spacer(Modifier.height(18.dp))
-            OutlinedTextField(value = newPin, onValueChange = onNewPin, label = { Text("NEW CODE") }, singleLine = true, colors = pinFieldColors(), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = newPin, onValueChange = onNewPin, label = { Text("NEW CODE") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = pinFieldColors(), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(value = confirmPin, onValueChange = onConfirmPin, label = { Text("CONFIRM NEW CODE") }, singleLine = true, colors = pinFieldColors(), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = confirmPin, onValueChange = onConfirmPin, label = { Text("CONFIRM NEW CODE") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = pinFieldColors(), modifier = Modifier.fillMaxWidth())
             if (error.isNotEmpty()) Text(error, color = Color(0xFFE0A08C), fontSize = 11.sp, modifier = Modifier.padding(top = 7.dp))
             Spacer(Modifier.height(18.dp))
             Button(
