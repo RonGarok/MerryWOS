@@ -12,17 +12,33 @@ permissions:
 
 jobs:
   validate:
-    name: Validate phone ROM scaffold
+    name: Validate phone ROM configuration
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate manifest XML
-        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('manifests/pudding.xml')"
+      - name: Validate manifest XML and required projects
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("manifests/pudding.xml").getroot()
+          projects = {p.attrib["path"]: p.attrib for p in root.findall("project")}
+          required = {
+              "device/xiaomi/pudding",
+              "device/xiaomi/sm8850-common",
+              "device/xiaomi/pudding-kernel",
+              "vendor/xiaomi/pudding",
+              "vendor/xiaomi/sm8850-common",
+          }
+          missing = required - projects.keys()
+          assert not missing, f"Missing manifest projects: {sorted(missing)}"
+          assert projects["device/xiaomi/pudding-kernel"]["revision"] == "pudding/android16-6.12"
+          PY
       - name: Validate build script syntax
         run: bash -n scripts/build-rom.sh
-      - name: Validate product files
+      - name: Validate MerryWOS product configuration
         run: |
-          test -s device/merrywos/pudding/AndroidProducts.mk
-          test -s device/merrywos/pudding/merrywos_pudding.mk
           grep -q 'merrywos_pudding-cp2a-userdebug' device/merrywos/pudding/AndroidProducts.mk
-          grep -q 'lineage_pudding.mk' device/merrywos/pudding/merrywos_pudding.mk
+          grep -q 'PRODUCT_NAME := merrywos_pudding' device/merrywos/pudding/merrywos_pudding.mk
+          grep -q 'inherit-product, device/xiaomi/pudding/lineage_pudding.mk' device/merrywos/pudding/merrywos_pudding.mk
+          grep -q 'get_build_var PRODUCT_NAME' scripts/build-rom.sh
+          grep -q 'm -j.* bacon' scripts/build-rom.sh
