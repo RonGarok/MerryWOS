@@ -101,7 +101,7 @@ private fun MerryWOSApp() {
                     when (page) {
                         Page.HOME -> HomeScreen(onOpen = { page = it })
                         Page.SETTINGS -> SettingsScreen(onBack = { page = Page.HOME })
-                        Page.STORE -> PlaceholderScreen("MERRY STORE", "Catalogue local indisponible pour le moment.", Icons.Outlined.Storefront) { page = Page.HOME }
+                        Page.STORE -> MerryStoreScreen(onBack = { page = Page.HOME })
                         Page.MESSAGES -> PlaceholderScreen("MESSAGES", "Aucun message. La messagerie SMS sera intégrée au composant système.", Icons.Outlined.Forum) { page = Page.HOME }
                         Page.PHONE -> PlaceholderScreen("TÉLÉPHONE", "Aucune carte SIM détectée dans cette maquette. Les appels seront intégrés via les services de téléphonie Android.", Icons.Outlined.Call) { page = Page.HOME }
                     }
@@ -222,6 +222,48 @@ private fun AppShortcut(app: AppTile, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(7.dp))
         Text(app.label, color = PaleBeige, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+
+@Composable
+private fun MerryStoreScreen(onBack: () -> Unit) {
+    val catalogue = listOf(
+        Triple("MERRY FILES", "Gestionnaire de fichiers officiel MerryWOS.", "À VENIR"),
+        Triple("MERRY BROWSER", "Navigateur de l'écosystème MerryWOS.", "À VENIR"),
+        Triple("MERRY CALC", "Calculatrice système légère.", "À VENIR"),
+        Triple("MERRY TERMINAL", "Outils avancés pour les utilisateurs.", "À VENIR")
+    )
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Header("MERRY STORE", "OFFICIAL APPLICATION CATALOGUE", onBack)
+        Spacer(Modifier.height(18.dp))
+        Text("YOUR SYSTEM. YOUR APPLICATIONS.", color = PaleBeige, fontSize = 21.sp, fontWeight = FontWeight.Black, fontFamily = MilitaryTypeface)
+        Spacer(Modifier.height(7.dp))
+        Text("La boutique officielle de l'écosystème MerryWOS. Nos applications seront publiées ici au fur et à mesure de leur développement.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Spacer(Modifier.height(20.dp))
+        Text("CATALOGUE MERRYWEATHER", color = FieldBeige, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Spacer(Modifier.height(10.dp))
+        catalogue.forEach { (name, description, status) ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(12.dp)).background(Panel).border(1.dp, FieldBeige.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)).background(PanelRaised), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Apps, null, tint = FieldBeige, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(name, color = PaleBeige, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(3.dp))
+                    Text(description, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(status, color = SignalGreen, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("BOUTIQUE HORS LIGNE — TÉLÉCHARGEMENTS NON ACTIVÉS", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+        Text("Le catalogue est prêt côté interface. Le dépôt de paquets, la vérification des signatures et l'installation seront ajoutés ensuite.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
     }
 }
 
